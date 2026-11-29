@@ -1,0 +1,45 @@
+/* Colours from getaidas.dev (and the app's design tokens); system fonts, no downloads. */
+:root{color-scheme:dark;--bg:#0f1012;--surface:#17181b;--line:#25272c;--line-2:#33363d;--text:#e7e7e4;--muted:#a9abb1;--dim:#8a8d94;--accent:#8b93ff;--warn:#eaad4a;--r:5px;--r-lg:8px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r)}
+.shell{width:min(100% - 48px,860px);margin-inline:auto}
+.top{border-bottom:1px solid var(--line)}
+.bar{height:60px;display:flex;align-items:center;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-size:19px;font-weight:600;letter-spacing:-.03em;text-decoration:none}
+.mark{position:relative;display:block;width:20px;height:20px;transform:rotate(-45deg);overflow:hidden}
+.mark i{position:absolute;border:2px solid var(--accent);border-radius:50%;width:24px;height:24px;left:9px;top:-2px}
+.mark i:nth-child(2){width:16px;height:16px;left:9px;top:2px}
+.mark i:nth-child(3){width:8px;height:8px;left:9px;top:6px;background:var(--accent)}
+.crumb{font:500 13px var(--mono);color:var(--dim)}
+.crumb::before{content:"/";margin-right:12px;color:var(--line-2)}
+.bar nav{margin-left:auto;display:flex;gap:22px}
+.bar nav a{font-size:13px;color:var(--muted);text-decoration:none}
+.bar nav a:hover{color:var(--text)}
+main{padding:56px 0 24px}
+h1,h2,p{margin:0}
+.eyebrow{font:500 13px/1.4 var(--mono);color:var(--accent);margin-bottom:14px}
+h1{font-size:clamp(34px,5vw,48px);font-weight:600;letter-spacing:-.035em;line-height:1.05}
+h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:48px 0 14px}
+.lead{font-size:17px;color:var(--muted);max-width:620px;margin-top:18px}
+.note{display:inline-block;margin-top:18px;padding:6px 10px;border:1px solid var(--line-2);border-radius:var(--r);font-size:13px;color:var(--warn)}
+main>p{color:var(--muted);max-width:660px}
+main>p+pre,main>pre+p{margin-top:14px}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{padding:18px 0;border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.file{font:600 15px var(--mono);color:var(--accent);text-decoration:none}
+.file:hover{text-decoration:underline}
+.for{font:12.5px var(--mono);color:var(--dim)}
+.title{margin-top:6px;font-size:14px}
+.desc{margin-top:4px;font-size:14px;color:var(--muted)}
+.url{display:block;margin-top:8px;font-size:12px;color:var(--dim);overflow-wrap:anywhere}
+code{font-family:var(--mono);font-size:.9em}
+pre{margin:0;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow-x:auto;font-size:12.5px;line-height:1.55}
+pre code{font-size:inherit}
+main>p a{color:var(--text)}
+.foot{display:flex;flex-wrap:wrap;gap:8px 22px;padding:28px 0 40px;margin-top:40px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:var(--text)}
+@media (max-width:560px){.bar nav{gap:14px}main{padding-top:36px}}

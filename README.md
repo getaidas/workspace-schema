@@ -82,9 +82,10 @@ go test ./...
 
 ## Publishing
 
-A push to `master` publishes the schemas. A Cloudflare Worker named `workspace-schema` serves them as static files at `https://schemas.getaidas.dev/workspace/v1/`, with `Access-Control-Allow-Origin: *` so browser-based tools can fetch them.
+A push to `main` publishes the schemas. A Cloudflare Worker named `workspace-schema` serves them as static files at `https://schemas.getaidas.dev/workspace/v1/`, with `Access-Control-Allow-Origin: *` so browser-based tools can fetch them.
 
-- [`scripts/build.sh`](scripts/build.sh) runs the tests, then copies `v1/` and [`site/_headers`](site/_headers) into `public/`, the folder the Worker serves (ignored by Git). A failing test stops the deploy.
+- [`scripts/build.sh`](scripts/build.sh) runs the tests, then fills `public/`, the folder the Worker serves (ignored by Git), with `v1/`, [`site/_headers`](site/_headers) and [`site/style.css`](site/style.css). A failing test stops the deploy.
+- The home page, [schemas.getaidas.dev](https://schemas.getaidas.dev), lists every schema with its title, description and URL, and shows the editor setup. [`scripts/index`](scripts/index/main.go) generates it from the schema files on each build, so it can't drift from them. To add a schema, add it to `order` (and `matches`) in that program; the build fails if a schema file is missing from it.
 - [`wrangler.jsonc`](wrangler.jsonc) names the Worker and attaches `schemas.getaidas.dev` as its custom domain. Its `*.workers.dev` and preview addresses are turned off, so the schemas have one address only.
 
 **Cloudflare setup:** in Workers & Pages, create a Worker from this GitHub repository (Workers Builds), with:
@@ -92,7 +93,7 @@ A push to `master` publishes the schemas. A Cloudflare Worker named `workspace-s
 | Setting | Value |
 |---|---|
 | Worker name | `workspace-schema` (it must match `wrangler.jsonc`) |
-| Production branch | `master` |
+| Production branch | `main` |
 | Build command | `./scripts/build.sh` |
 | Deploy command | `npx wrangler deploy` |
 
@@ -106,7 +107,7 @@ The build needs Go 1.23 or later, which Cloudflare's build image provides. The f
 curl -sI https://schemas.getaidas.dev/workspace/v1/request.schema.json
 ```
 
-It should return `200`, `content-type: application/json` and `access-control-allow-origin: *`.
+It should return `200`, `content-type: application/json` and `access-control-allow-origin: *`. Files are cached for an hour, so a change can take that long to show in browsers.
 
 ## Versioning
 
