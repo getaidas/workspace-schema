@@ -1,0 +1,11 @@
+version: 1
+id: req_search
+name: Search
+request:
+  method: GET
+  url: https://127.0.0.1:9311/search
+  auth:
+    type: apikey
+    key: api_key
+    value: '{{secret:search_key}}'
+    in: query

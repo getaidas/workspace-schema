@@ -1,0 +1,9 @@
+version: 1
+id: req_list_payments
+name: List payments
+request:
+  method: GET
+  url: '{{base_url}}/v1/payments?status=submitted'
+  headers:
+    - name: Accept
+      value: application/json

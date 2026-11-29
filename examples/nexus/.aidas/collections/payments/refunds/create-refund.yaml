@@ -1,0 +1,11 @@
+version: 1
+id: req_create_refund
+name: Create refund
+request:
+  protocol: http
+  method: POST
+  url: '{{base_url}}/v1/payments/{{payment_id}}/refunds'
+  body:
+    type: json
+    content: |
+      {"amount":5000}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getaidas.dev/schemas/workspace/v1/collection.schema.json",
+  "title": "Aidas collection or folder (collection.yaml, folder.yaml)",
+  "description": "A directory under .aidas/collections/ is a collection (collection.yaml) or, nested deeper, a folder (folder.yaml). Its requests are the other .yaml files in it.",
+  "type": "object",
+  "properties": {
+    "version": { "$ref": "common.schema.json#/$defs/version" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "order": {
+      "description": "IDs of the requests and folders directly inside, in display order. Children it leaves out follow in file-name order.",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/id" },
+      "uniqueItems": true
+    },
+    "variables": { "$ref": "common.schema.json#/$defs/variables", "description": "Variables for the requests below. The nearest folder wins, then its parents, then the collection; all of them win over the environment and the workspace." },
+    "auth": { "$ref": "common.schema.json#/$defs/auth" }
+  },
+  "patternProperties": { "^x-": true },
+  "required": ["version", "id", "name"],
+  "additionalProperties": false
+}

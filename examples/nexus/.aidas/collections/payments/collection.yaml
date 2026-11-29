@@ -1,0 +1,6 @@
+version: 1
+id: col_payments
+name: Payments
+order: [req_create_payment, fld_refunds, req_get_payment]
+variables:
+  payment_id: pay_92f8a1c3

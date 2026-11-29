@@ -1,0 +1,9 @@
+# Either from or header, not both.
+version: 1
+id: req_x
+name: X
+request: {method: GET, url: http://127.0.0.1}
+extract:
+  - variable: id
+    from: $.id
+    header: X-Id

@@ -1,0 +1,8 @@
+# Nexus Payments API — fictional sample workspace. No real hosts or credentials.
+version: 1
+id: ws_nexus
+name: Nexus Payments API
+variables:
+  currency: EUR
+settings:
+  timeout: 30s

@@ -1,0 +1,7 @@
+version: 1
+id: req_get_payment
+name: Retrieve payment
+request:
+  protocol: http
+  method: GET
+  url: '{{base_url}}/v1/payments/{{payment_id}}'

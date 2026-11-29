@@ -1,0 +1,12 @@
+version: 1
+id: env_staging
+name: Staging
+variables:
+  base_url: https://staging.api.example.invalid
+  token_url: https://auth.staging.example.invalid
+  beneficiary_id: ben_demo
+secrets:
+  access_token:
+    required: true
+  client_secret:
+    required: true

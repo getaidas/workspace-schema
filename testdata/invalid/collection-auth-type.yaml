@@ -1,0 +1,5 @@
+version: 1
+id: col_x
+name: X
+auth:
+  type: oauth2

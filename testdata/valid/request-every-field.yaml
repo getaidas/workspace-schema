@@ -1,0 +1,71 @@
+# Every request field Aidas reads, with an extension key.
+version: 1
+id: req_signed
+name: Signed refund
+x-team: payments
+request:
+  protocol: http
+  method: PATCH
+  url: '{{base_url}}/v1/refunds?expand=items'
+  headers:
+    - name: Accept
+      value: application/json
+    - name: X-Retry
+      value: 3
+      enabled: false
+  params:
+    - name: expand
+      value: items
+    - name: debug
+      value: "1"
+      enabled: false
+      description: Server-side tracing
+  auth:
+    type: hmac
+    secret: '{{secret:signing_secret}}'
+    header: X-Signature
+    prefix: sha256=
+    algorithm: sha512
+    encoding: base64
+    timestamp_header: X-Timestamp
+    timestamp_format: unix_ms
+    template: |-
+      {timestamp}
+      {method} {path}?{query}
+      {body_sha256}
+  body:
+    type: json
+    content: '{"amount": 100}'
+assertions:
+  - type: status
+    operator: less_than
+    expected: 300
+  - type: header
+    name: Content-Type
+    operator: contains
+    expected: json
+  - type: jsonpath
+    path: $.items[0]['id']
+    operator: equals
+    expected: null
+  - type: body
+    operator: not_equals
+    expected: ""
+    enabled: false
+  - type: response_time
+    operator: less_than
+    expected: 500
+  - type: jsonpath
+    path: $.status
+    operator: not_exists
+extract:
+  - variable: refund_id
+    from: $.id
+  - variable: request_id
+    header: X-Request-Id
+    secret: true
+settings:
+  timeout: 1m30s
+  follow_redirects: false
+  verify_tls: false
+  cookies: false

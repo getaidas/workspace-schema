@@ -1,0 +1,12 @@
+# {timestamp} is signed, so the server must receive it.
+version: 1
+id: req_x
+name: X
+request:
+  method: GET
+  url: http://127.0.0.1
+  auth:
+    type: hmac
+    secret: '{{secret:s}}'
+    header: X-Signature
+    template: '{timestamp}{body}'

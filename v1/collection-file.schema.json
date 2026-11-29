@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getaidas.dev/schemas/workspace/v1/collection-file.schema.json",
+  "title": "Any file under .aidas/collections/",
+  "description": "For editors that map schemas by path: a file with a request key is a request; any other is a collection.yaml or folder.yaml.",
+  "if": { "type": "object", "required": ["request"] },
+  "then": { "$ref": "request.schema.json" },
+  "else": { "$ref": "collection.schema.json" }
+}

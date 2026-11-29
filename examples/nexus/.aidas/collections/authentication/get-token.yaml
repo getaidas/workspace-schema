@@ -1,0 +1,13 @@
+version: 1
+id: req_get_token
+name: Obtain access token
+request:
+  protocol: http
+  method: POST
+  url: '{{token_url}}/oauth2/token'
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: text
+    content: grant_type=client_credentials&client_id={{client_id}}&client_secret={{secret:client_secret}}

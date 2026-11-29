@@ -1,0 +1,8 @@
+version: 1
+id: fld_admin
+name: Admin
+order: []
+auth:
+  type: basic
+  username: admin
+  password: '{{secret:admin_password}}'

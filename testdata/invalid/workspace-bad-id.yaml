@@ -1,0 +1,4 @@
+# IDs are lowercase and start with a letter.
+version: 1
+id: WS-1
+name: X

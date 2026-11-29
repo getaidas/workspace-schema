@@ -1,0 +1,7 @@
+version: 1
+id: req_x
+name: X
+request: {method: GET, url: http://127.0.0.1}
+extract:
+  - variable: secret:token
+    from: $.token

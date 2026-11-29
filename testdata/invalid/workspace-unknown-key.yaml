@@ -1,0 +1,5 @@
+# Unknown keys need an x- prefix.
+version: 1
+id: ws_x
+name: X
+colour: blue

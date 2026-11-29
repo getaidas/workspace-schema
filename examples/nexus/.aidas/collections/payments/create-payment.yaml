@@ -1,0 +1,33 @@
+# Creates a SEPA payment. Amount is fictional integer minor units.
+version: 1
+id: req_create_payment
+name: Create payment
+request:
+  protocol: http
+  method: POST
+  url: '{{base_url}}/v1/payments'
+  headers:
+    - name: Content-Type
+      value: application/json
+      enabled: true
+    - name: Idempotency-Key
+      value: '{{$uuid}}'
+      enabled: true
+  auth:
+    type: bearer
+    token: '{{secret:access_token}}'
+  body:
+    type: json
+    content: |
+      {"amount":15000,"currency":"EUR","beneficiary_id":"{{beneficiary_id}}"}
+assertions:
+  - type: status
+    operator: equals
+    expected: 201
+  - type: jsonpath
+    path: '$.id'
+    operator: exists
+settings:
+  timeout: 30s
+  follow_redirects: false
+  verify_tls: true

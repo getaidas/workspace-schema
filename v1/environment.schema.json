@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getaidas.dev/schemas/workspace/v1/environment.schema.json",
+  "title": "Aidas environment (.aidas/environments/*.yaml)",
+  "type": "object",
+  "properties": {
+    "version": { "$ref": "common.schema.json#/$defs/version" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "production": { "type": "boolean", "description": "Marks a live system: shown with a production badge, and POST, PUT, PATCH and DELETE ask before sending. Default: false." },
+    "confirm_destructive": { "type": "boolean", "description": "For a production environment: false stops asking before writes. Default: true." },
+    "variables": { "$ref": "common.schema.json#/$defs/variables" },
+    "secrets": {
+      "description": "Secrets this environment declares, used as {{secret:name}}. Only the names are here; values live in each person's OS keychain (or CI environment variables) and are never written to a file.",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/variableName" },
+      "additionalProperties": {
+        "type": ["object", "null"],
+        "properties": { "required": { "type": "boolean", "description": "Not used yet." } },
+        "patternProperties": { "^x-": true },
+        "additionalProperties": false
+      }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "required": ["version", "id", "name"],
+  "additionalProperties": false
+}

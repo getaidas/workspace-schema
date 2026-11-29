@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getaidas.dev/schemas/workspace/v1/common.schema.json",
+  "title": "Aidas workspace: shared definitions",
+  "description": "Definitions shared by the Aidas workspace file schemas (version 1).",
+  "$defs": {
+    "version": {
+      "description": "The file format version. A newer version is refused by older Aidas releases.",
+      "const": 1
+    },
+    "id": {
+      "description": "Stable unique identifier, unique across the workspace. It never changes when the file is renamed or moved. 2–64 characters: lowercase letters, digits, _ or -, starting with a letter. By convention prefixed ws_, col_, fld_, req_ or env_.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "name": {
+      "description": "Human-readable name, shown in the app.",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "text": {
+      "description": "Text. YAML numbers and booleans are read as text.",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "line": {
+      "description": "Text on one line (no line breaks). YAML numbers and booleans are read as text.",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ],
+      "pattern": "^[^\\r\\n]*$"
+    },
+    "token": {
+      "description": "An HTTP token (RFC 9110), as used for methods and header names.",
+      "type": "string",
+      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$"
+    },
+    "variableName": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$"
+    },
+    "variables": {
+      "description": "Variables used as {{name}} in requests. Names: letters, digits, _, . or -, starting with a letter or _, at most 64 characters. Values may reference other variables. Never put secret values here; declare secrets in an environment and use {{secret:name}}.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/variableName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "auth": {
+      "description": "How requests authenticate. In a request it applies to that request; in a collection.yaml or folder.yaml it applies to the requests below that set none or inherit. Use {{secret:name}} references for credentials; literal credentials would be committed with the file.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "none",
+            "inherit",
+            "basic",
+            "bearer",
+            "apikey",
+            "hmac"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/authNone"
+        },
+        {
+          "$ref": "#/$defs/authBasic"
+        },
+        {
+          "$ref": "#/$defs/authBearer"
+        },
+        {
+          "$ref": "#/$defs/authApiKey"
+        },
+        {
+          "$ref": "#/$defs/authHmac"
+        }
+      ]
+    },
+    "authNone": {
+      "description": "none: send no credentials. inherit: use the nearest folder's or collection's auth.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "none",
+            "inherit"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "authBasic": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "basic"
+        },
+        "username": {
+          "$ref": "#/$defs/line"
+        },
+        "password": {
+          "$ref": "#/$defs/line",
+          "description": "Use a {{secret:name}} reference."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "authBearer": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "bearer"
+        },
+        "token": {
+          "$ref": "#/$defs/line",
+          "description": "Use a {{secret:name}} reference."
+        },
+        "prefix": {
+          "$ref": "#/$defs/line",
+          "description": "Written before the token in the Authorization header. Default: Bearer."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "authApiKey": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "apikey"
+        },
+        "key": {
+          "$ref": "#/$defs/line",
+          "pattern": "\\S",
+          "description": "The header or query parameter name."
+        },
+        "value": {
+          "$ref": "#/$defs/line",
+          "description": "Use a {{secret:name}} reference."
+        },
+        "in": {
+          "enum": [
+            "header",
+            "query"
+          ],
+          "description": "Default: header."
+        }
+      },
+      "required": [
+        "type",
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "authHmac": {
+      "description": "Signs each request with an HMAC of a template filled in at send time.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "hmac"
+        },
+        "secret": {
+          "$ref": "#/$defs/line",
+          "description": "The signing key. Use a {{secret:name}} reference."
+        },
+        "header": {
+          "$ref": "#/$defs/line",
+          "pattern": "\\S",
+          "description": "The header that receives the signature."
+        },
+        "prefix": {
+          "$ref": "#/$defs/line",
+          "description": "Written before the signature, e.g. \"sha256=\"."
+        },
+        "algorithm": {
+          "enum": [
+            "sha256",
+            "sha512",
+            "sha1"
+          ],
+          "description": "Default: sha256."
+        },
+        "encoding": {
+          "enum": [
+            "hex",
+            "base64"
+          ],
+          "description": "Default: hex."
+        },
+        "timestamp_header": {
+          "$ref": "#/$defs/line",
+          "description": "A header that receives the time used for {timestamp}."
+        },
+        "timestamp_format": {
+          "enum": [
+            "unix",
+            "unix_ms",
+            "iso8601"
+          ],
+          "description": "Default: unix."
+        },
+        "template": {
+          "type": "string",
+          "description": "What is signed. Placeholders: {timestamp} {method} {path} {query} {body} {body_sha256}; any other {word} is refused by Aidas. Other text is literal, and line breaks are kept."
+        }
+      },
+      "required": [
+        "type",
+        "secret",
+        "header",
+        "template"
+      ],
+      "if": {
+        "properties": {
+          "template": {
+            "pattern": "\\{timestamp\\}"
+          }
+        },
+        "required": [
+          "template"
+        ]
+      },
+      "then": {
+        "required": [
+          "timestamp_header"
+        ]
+      },
+      "additionalProperties": false
+    }
+  }
+}

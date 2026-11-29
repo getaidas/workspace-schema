@@ -1,0 +1,5 @@
+version: 1
+id: env_x
+name: X
+variables:
+  base url: http://127.0.0.1

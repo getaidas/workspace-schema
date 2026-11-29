@@ -1,0 +1,10 @@
+version: 1
+id: env_production
+name: Production
+production: true
+variables:
+  base_url: https://api.example.invalid
+  token_url: https://auth.example.invalid
+secrets:
+  access_token:
+    required: true

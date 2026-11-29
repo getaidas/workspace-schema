@@ -1,0 +1,9 @@
+# contains doesn't apply to status.
+version: 1
+id: req_x
+name: X
+request: {method: GET, url: http://127.0.0.1}
+assertions:
+  - type: status
+    operator: contains
+    expected: 20

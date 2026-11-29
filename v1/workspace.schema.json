@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getaidas.dev/schemas/workspace/v1/workspace.schema.json",
+  "title": "Aidas workspace manifest (.aidas/aidas.yaml)",
+  "description": "The folder that contains .aidas/aidas.yaml is an Aidas workspace.",
+  "type": "object",
+  "properties": {
+    "version": { "$ref": "common.schema.json#/$defs/version" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "variables": { "$ref": "common.schema.json#/$defs/variables", "description": "Workspace variables: the lowest precedence, below environments, collections and folders." },
+    "settings": {
+      "description": "Reserved for workspace-wide request defaults. Read but not applied yet; set them per request instead.",
+      "type": "object",
+      "properties": { "timeout": { "type": "string" } }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "required": ["version", "id", "name"],
+  "additionalProperties": false
+}

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getaidas.dev/schemas/workspace/v1/request.schema.json",
+  "title": "Aidas request (.aidas/collections/**/*.yaml)",
+  "description": "One HTTP request. Every .yaml file in a collection directory other than collection.yaml and folder.yaml is a request.",
+  "type": "object",
+  "properties": {
+    "version": { "$ref": "common.schema.json#/$defs/version" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "request": { "$ref": "#/$defs/http" },
+    "assertions": {
+      "description": "Checks on the response, run by the app after each send and by `aidas run`.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/assertion" }
+    },
+    "extract": {
+      "description": "Values taken from the response for later requests, as {{variable}}. They last for the app session (per environment) or one `aidas run`, and are never written to a file. Each variable may be extracted once.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/extraction" }
+    },
+    "settings": { "$ref": "#/$defs/settings" }
+  },
+  "patternProperties": { "^x-": true },
+  "required": ["version", "id", "name", "request"],
+  "additionalProperties": false,
+  "$defs": {
+    "http": {
+      "type": "object",
+      "properties": {
+        "protocol": { "const": "http", "description": "Default: http (the only protocol so far)." },
+        "method": {
+          "$ref": "common.schema.json#/$defs/token",
+          "description": "Any HTTP method.",
+          "examples": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL, usually starting with a variable such as {{base_url}}. Its query is what is sent; params only describes it.",
+          "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+        },
+        "headers": {
+          "description": "In order; names may repeat.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "$ref": "common.schema.json#/$defs/token" },
+              "value": { "$ref": "common.schema.json#/$defs/line" },
+              "enabled": { "type": "boolean", "description": "Default: true." }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        },
+        "params": {
+          "description": "The query parameter table. Written only when a row is disabled or described; the enabled rows are always the URL's query.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "$ref": "common.schema.json#/$defs/line" },
+              "value": { "$ref": "common.schema.json#/$defs/line" },
+              "enabled": { "type": "boolean", "description": "Default: true." },
+              "description": { "$ref": "common.schema.json#/$defs/line" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "auth": { "$ref": "common.schema.json#/$defs/auth", "description": "Leave it out (or use inherit) to take the nearest folder's or collection's auth." },
+        "body": {
+          "type": "object",
+          "properties": {
+            "type": { "enum": ["none", "json", "text", "xml", "html"] },
+            "content": { "$ref": "common.schema.json#/$defs/text" }
+          },
+          "required": ["type"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["method", "url"],
+      "additionalProperties": false
+    },
+    "scalar": { "type": ["string", "number", "boolean", "null"] },
+    "assertion": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["status", "header", "jsonpath", "body", "response_time"] },
+        "name": { "type": "string", "description": "The header name (type: header)." },
+        "path": { "type": "string", "description": "The JSONPath (type: jsonpath): $, .key, [index] and ['key'] only." },
+        "operator": { "enum": ["equals", "not_equals", "contains", "exists", "not_exists", "less_than", "greater_than"] },
+        "expected": { "$ref": "#/$defs/scalar", "description": "One value. Not used by exists and not_exists. A number for status, response_time (milliseconds), less_than and greater_than. JSONPath equality compares JSON types too." },
+        "enabled": { "type": "boolean", "description": "false keeps the assertion without checking it. Default: true." }
+      },
+      "required": ["type", "operator"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "status" } } },
+          "then": { "properties": { "operator": { "enum": ["equals", "not_equals", "less_than", "greater_than"] } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "header" } } },
+          "then": { "properties": { "operator": { "enum": ["equals", "not_equals", "contains", "exists", "not_exists"] }, "name": { "pattern": "\\S" } }, "required": ["name"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "jsonpath" } } },
+          "then": { "properties": { "path": { "pattern": "^\\$" } }, "required": ["path"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "body" } } },
+          "then": { "properties": { "operator": { "enum": ["equals", "not_equals", "contains"] } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "response_time" } } },
+          "then": { "properties": { "operator": { "enum": ["less_than", "greater_than"] } } }
+        },
+        {
+          "if": { "properties": { "operator": { "enum": ["exists", "not_exists"] } } },
+          "else": { "required": ["expected"] }
+        },
+        {
+          "if": {
+            "anyOf": [
+              { "properties": { "type": { "enum": ["status", "response_time"] } } },
+              { "properties": { "operator": { "enum": ["less_than", "greater_than"] } } }
+            ]
+          },
+          "then": { "properties": { "expected": { "type": "number" } } }
+        }
+      ]
+    },
+    "extraction": {
+      "type": "object",
+      "properties": {
+        "variable": { "$ref": "common.schema.json#/$defs/variableName" },
+        "from": { "type": "string", "pattern": "^\\$", "description": "A JSONPath into the response body: $, .key, [index] and ['key'] only." },
+        "header": { "type": "string", "pattern": "^[^\\s:]+$", "description": "A response header name." },
+        "secret": { "type": "boolean", "description": "Mask the value everywhere it is shown. Default: false." }
+      },
+      "required": ["variable"],
+      "oneOf": [{ "required": ["from"] }, { "required": ["header"] }],
+      "additionalProperties": false
+    },
+    "settings": {
+      "description": "The request's own transport settings; leave a key out for its default.",
+      "type": "object",
+      "properties": {
+        "timeout": {
+          "type": "string",
+          "description": "A duration such as 500ms, 30s or 2m: more than 0, at most 1h. Default: 30s.",
+          "pattern": "^(([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(ns|us|µs|ms|s|m|h))+$"
+        },
+        "follow_redirects": { "type": "boolean", "description": "Default: true (up to 10 hops; credentials are dropped when a redirect leaves the origin)." },
+        "verify_tls": { "type": "boolean", "description": "Default: true. false skips certificate checks; only for local self-signed certificates, and every send warns about it." },
+        "cookies": { "type": "boolean", "description": "Default: true: send the cookies earlier responses set and store new ones. false does neither." }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,17 @@
+version: 1
+id: req_cancel_payment
+name: Cancel payment
+request:
+  protocol: http
+  method: POST
+  url: '{{base_url}}/v1/payments/{{payment_id}}/cancel'
+  headers:
+    - name: Content-Type
+      value: application/json
+      enabled: true
+  body:
+    type: json
+    content: |
+      {
+        "reason": "duplicate"
+      }

@@ -1,0 +1,7 @@
+version: 1
+id: req_x
+name: X
+request:
+  protocol: grpc
+  method: GET
+  url: http://127.0.0.1

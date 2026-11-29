@@ -1,0 +1,8 @@
+version: 1
+id: env_local
+name: Local
+variables:
+  base_url: http://127.0.0.1:8080
+  token_url: http://127.0.0.1:8080
+  beneficiary_id: ben_local
+  payment_id: pay_local # shadowed by the Payments collection
