@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getaidas.dev/schemas/workspace/v1/environment.schema.json",
+  "$id": "https://schemas.getaidas.dev/workspace/v1/environment.schema.json",
   "title": "Aidas environment (.aidas/environments/*.yaml)",
   "type": "object",
   "properties": {

@@ -15,7 +15,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-const base = "https://getaidas.dev/schemas/workspace/v1/"
+const base = "https://schemas.getaidas.dev/workspace/v1/"
 
 // load resolves the schema named file (e.g. "request.schema.json"), serving the other schemas from v1/.
 func load(t *testing.T, file string) *jsonschema.Resolved {

@@ -16,7 +16,7 @@ JSON Schemas for the files of an [Aidas](https://getaidas.dev) workspace: the YA
 
 [`v1/common.schema.json`](v1/common.schema.json) holds the shared definitions: IDs, names, variables and auth. `.aidas/local/` is private to each machine and has no schema.
 
-The schemas use JSON Schema draft 2020-12. Their `$id`s are under `https://getaidas.dev/schemas/workspace/v1/`, and they refer to each other by relative path.
+The schemas use JSON Schema draft 2020-12. Each is served at its `$id`, under `https://schemas.getaidas.dev/workspace/v1/` (for example [`request.schema.json`](https://schemas.getaidas.dev/workspace/v1/request.schema.json)), and they refer to each other by relative path.
 
 [`examples/nexus/`](examples/nexus/.aidas) is a complete, fictional workspace.
 
@@ -27,19 +27,17 @@ With the YAML extension (Red Hat) in VS Code, add this to `.vscode/settings.json
 ```json
 {
   "yaml.schemas": {
-    "https://getaidas.dev/schemas/workspace/v1/workspace.schema.json": ".aidas/aidas.yaml",
-    "https://getaidas.dev/schemas/workspace/v1/environment.schema.json": ".aidas/environments/*.yaml",
-    "https://getaidas.dev/schemas/workspace/v1/collection-file.schema.json": ".aidas/collections/**/*.yaml"
+    "https://schemas.getaidas.dev/workspace/v1/workspace.schema.json": ".aidas/aidas.yaml",
+    "https://schemas.getaidas.dev/workspace/v1/environment.schema.json": ".aidas/environments/*.yaml",
+    "https://schemas.getaidas.dev/workspace/v1/collection-file.schema.json": ".aidas/collections/**/*.yaml"
   }
 }
 ```
 
-Until those URLs are served, use paths to a local copy of `v1/` instead.
-
 Or put a comment at the top of a single file:
 
 ```yaml
-# yaml-language-server: $schema=https://getaidas.dev/schemas/workspace/v1/request.schema.json
+# yaml-language-server: $schema=https://schemas.getaidas.dev/workspace/v1/request.schema.json
 ```
 
 Aidas keeps comments when it saves a file.
@@ -82,9 +80,37 @@ go test ./...
 
 `schema_test.go` validates the example workspace and every file in `testdata/`: everything in `testdata/valid/` must pass and everything in `testdata/invalid/` must fail. File names start with the schema they're checked against (`request-…`, `environment-…`).
 
+## Publishing
+
+A push to `master` publishes the schemas. A Cloudflare Worker named `workspace-schema` serves them as static files at `https://schemas.getaidas.dev/workspace/v1/`, with `Access-Control-Allow-Origin: *` so browser-based tools can fetch them.
+
+- [`scripts/build.sh`](scripts/build.sh) runs the tests, then copies `v1/` and [`site/_headers`](site/_headers) into `public/`, the folder the Worker serves (ignored by Git). A failing test stops the deploy.
+- [`wrangler.jsonc`](wrangler.jsonc) names the Worker and attaches `schemas.getaidas.dev` as its custom domain. Its `*.workers.dev` and preview addresses are turned off, so the schemas have one address only.
+
+**Cloudflare setup:** in Workers & Pages, create a Worker from this GitHub repository (Workers Builds), with:
+
+| Setting | Value |
+|---|---|
+| Worker name | `workspace-schema` (it must match `wrangler.jsonc`) |
+| Production branch | `master` |
+| Build command | `./scripts/build.sh` |
+| Deploy command | `npx wrangler deploy` |
+
+The build needs Go 1.23 or later, which Cloudflare's build image provides. The first deploy creates the `schemas.getaidas.dev` DNS record in the `getaidas.dev` zone.
+
+**Deploying from a computer instead:** run `./scripts/build.sh`, then `npx wrangler deploy`, logged in to the Cloudflare account that owns `getaidas.dev`.
+
+**Check after a deploy:**
+
+```bash
+curl -sI https://schemas.getaidas.dev/workspace/v1/request.schema.json
+```
+
+It should return `200`, `content-type: application/json` and `access-control-allow-origin: *`.
+
 ## Versioning
 
-The major version is part of every `$id` (`/v1/`) and matches `version:` in the files. A change that refuses files the previous schema accepted needs a new major version, along with a migration in Aidas.
+The major version is part of every `$id` (`/v1/`) and matches `version:` in the files. A change that refuses files the previous schema accepted needs a new major version, along with a migration in Aidas. Published URLs never move: a new major version is added next to `v1/`, which stays served.
 
 ## Licence
 

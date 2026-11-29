@@ -1,0 +1,10 @@
+// Cloudflare Worker that serves the schemas at https://schemas.getaidas.dev/workspace/v1/…
+// Static files only: scripts/build.sh tests the schemas and assembles public/.
+{
+  "name": "workspace-schema",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public" },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "schemas.getaidas.dev", "custom_domain": true }]
+}

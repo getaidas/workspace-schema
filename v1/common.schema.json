@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getaidas.dev/schemas/workspace/v1/common.schema.json",
+  "$id": "https://schemas.getaidas.dev/workspace/v1/common.schema.json",
   "title": "Aidas workspace: shared definitions",
   "description": "Definitions shared by the Aidas workspace file schemas (version 1).",
   "$defs": {

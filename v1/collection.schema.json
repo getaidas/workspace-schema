@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getaidas.dev/schemas/workspace/v1/collection.schema.json",
+  "$id": "https://schemas.getaidas.dev/workspace/v1/collection.schema.json",
   "title": "Aidas collection or folder (collection.yaml, folder.yaml)",
   "description": "A directory under .aidas/collections/ is a collection (collection.yaml) or, nested deeper, a folder (folder.yaml). Its requests are the other .yaml files in it.",
   "type": "object",

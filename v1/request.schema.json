@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getaidas.dev/schemas/workspace/v1/request.schema.json",
+  "$id": "https://schemas.getaidas.dev/workspace/v1/request.schema.json",
   "title": "Aidas request (.aidas/collections/**/*.yaml)",
   "description": "One HTTP request. Every .yaml file in a collection directory other than collection.yaml and folder.yaml is a request.",
   "type": "object",
