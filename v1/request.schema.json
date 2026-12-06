@@ -85,10 +85,10 @@
     "assertion": {
       "type": "object",
       "properties": {
-        "type": { "enum": ["status", "header", "jsonpath", "body", "response_time"] },
+        "type": { "enum": ["status", "header", "jsonpath", "body", "response_time", "schema", "expression"] },
         "name": { "type": "string", "description": "The header name (type: header)." },
         "path": { "type": "string", "description": "The JSONPath (type: jsonpath): $, .key, [index] and ['key'] only." },
-        "operator": { "enum": ["equals", "not_equals", "contains", "exists", "not_exists", "less_than", "greater_than"] },
+        "operator": { "enum": ["equals", "not_equals", "contains", "exists", "not_exists", "less_than", "greater_than", "valid"] },
         "expected": { "$ref": "#/$defs/scalar", "description": "One value. Not used by exists and not_exists. A number for status, response_time (milliseconds), less_than and greater_than. JSONPath equality compares JSON types too." },
         "enabled": { "type": "boolean", "description": "false keeps the assertion without checking it. Default: true." }
       },
@@ -105,7 +105,7 @@
         },
         {
           "if": { "properties": { "type": { "const": "jsonpath" } } },
-          "then": { "properties": { "path": { "pattern": "^\\$" } }, "required": ["path"] }
+          "then": { "properties": { "path": { "pattern": "^\\$" }, "operator": { "enum": ["equals", "not_equals", "contains", "exists", "not_exists", "less_than", "greater_than"] } }, "required": ["path"] }
         },
         {
           "if": { "properties": { "type": { "const": "body" } } },
@@ -114,6 +114,14 @@
         {
           "if": { "properties": { "type": { "const": "response_time" } } },
           "then": { "properties": { "operator": { "enum": ["less_than", "greater_than"] } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "schema" } } },
+          "then": { "properties": { "operator": { "const": "valid" }, "expected": { "type": "string", "maxLength": 65536, "description": "Inline JSON Schema text; references are not supported." } }, "required": ["expected"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "expression" } } },
+          "then": { "properties": { "operator": { "const": "valid" }, "expected": { "type": "string", "minLength": 1, "maxLength": 4096, "description": "Bounded response expression; arbitrary scripts are not supported." } }, "required": ["expected"] }
         },
         {
           "if": { "properties": { "operator": { "enum": ["exists", "not_exists"] } } },

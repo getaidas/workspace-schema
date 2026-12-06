@@ -1,0 +1,10 @@
+version: 1
+id: req_expression
+name: Invalid expression operator
+request:
+  method: GET
+  url: https://example.invalid
+assertions:
+  - type: expression
+    operator: equals
+    expected: 'res.status == 200'

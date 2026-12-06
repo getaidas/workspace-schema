@@ -34,19 +34,20 @@ With the YAML extension (Red Hat) in VS Code, add this to `.vscode/settings.json
 }
 ```
 
-Or put a comment at the top of a single file:
+Or put these comments at the top of a single request file for GoLand and the YAML language server:
 
 ```yaml
+# $schema: https://schemas.getaidas.dev/workspace/v1/request.schema.json
 # yaml-language-server: $schema=https://schemas.getaidas.dev/workspace/v1/request.schema.json
 ```
 
-Aidas keeps comments when it saves a file.
+Aidas adds schema comments for both GoLand and the YAML language server when it creates workspace files, and keeps comments when it saves a file. Copies retain existing schema associations.
 
 ## Rules worth knowing
 
 - **Every file** has `version: 1`, an `id` and a `name`. IDs are 2–64 lowercase letters, digits, `_` or `-`, start with a letter, and are unique across the workspace. They never change when a file is renamed or moved.
 - **Unknown keys are refused, except `x-` keys.** Put your own data under keys that start with `x-` (for example `x-owner: payments-team`); Aidas keeps them when it saves the file. This applies at the top level of each file, under a request's `settings:` and under each declared secret.
-- **No secret values in files.** Use `{{secret:name}}` references in requests, and declare the names under an environment's `secrets:`. The values live in each person's OS keychain, or in environment variables in CI. The schema refuses a value written next to a secret's name, but it can't tell whether a literal `token:` or `password:` is a real credential.
+- **No secret values in files.** Use `{{secret:name}}` references in requests, and declare the names under an environment's `secrets:`, or under `secrets:` in `aidas.yaml` for every environment (an environment's declaration of the same name wins). The values live in each person's OS keychain, or in environment variables in CI. The schema refuses a value written next to a secret's name, but it can't tell whether a literal `token:` or `password:` is a real credential.
 - **Text values** may be written as YAML numbers or booleans (`value: 3`). Aidas reads them as text.
 
 ## What the schema doesn't check

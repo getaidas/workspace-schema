@@ -9,6 +9,17 @@
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "name": { "$ref": "common.schema.json#/$defs/name" },
     "variables": { "$ref": "common.schema.json#/$defs/variables", "description": "Workspace variables: the lowest precedence, below environments, collections and folders." },
+    "secrets": {
+      "description": "Secrets for every environment, used as {{secret:name}}. A selected environment that declares the same name wins. Only the names are here; values live in each person's OS keychain (or CI environment variables) and are never written to a file.",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/variableName" },
+      "additionalProperties": {
+        "type": ["object", "null"],
+        "properties": { "required": { "type": "boolean", "description": "Not used yet." } },
+        "patternProperties": { "^x-": true },
+        "additionalProperties": false
+      }
+    },
     "settings": {
       "description": "Reserved for workspace-wide request defaults. Read but not applied yet; set them per request instead.",
       "type": "object",

@@ -1,0 +1,10 @@
+version: 1
+id: req_expression
+name: Expression assertion
+request:
+  method: GET
+  url: https://example.invalid
+assertions:
+  - type: expression
+    operator: valid
+    expected: 'res.status == 200 && res.json().ok == true'

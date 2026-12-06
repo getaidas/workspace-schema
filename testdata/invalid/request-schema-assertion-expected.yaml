@@ -1,0 +1,10 @@
+version: 1
+id: req_schema
+name: Invalid schema assertion
+request:
+  method: GET
+  url: https://example.invalid
+assertions:
+  - type: schema
+    operator: valid
+    expected: 42

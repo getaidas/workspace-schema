@@ -1,0 +1,10 @@
+version: 1
+id: req_schema
+name: Invalid schema operator
+request:
+  method: GET
+  url: https://example.invalid
+assertions:
+  - type: schema
+    operator: equals
+    expected: '{}'

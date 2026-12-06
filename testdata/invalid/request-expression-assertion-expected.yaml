@@ -1,0 +1,10 @@
+version: 1
+id: req_expression
+name: Invalid expression
+request:
+  method: GET
+  url: https://example.invalid
+assertions:
+  - type: expression
+    operator: valid
+    expected: 42
