@@ -9,7 +9,7 @@
       "const": 1
     },
     "id": {
-      "description": "Stable unique identifier, unique across the workspace. It never changes when the file is renamed or moved. 2–64 characters: lowercase letters, digits, _ or -, starting with a letter. By convention prefixed ws_, col_, fld_, req_ or env_.",
+      "description": "Stable unique identifier, unique across the workspace. It never changes when the file is renamed or moved. 2–64 characters: lowercase letters, digits, _ or -, starting with a letter. By convention prefixed ws_, col_, fld_, req_, env_ or lst_.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9_-]{1,63}$"
     },
@@ -68,7 +68,11 @@
             "basic",
             "bearer",
             "apikey",
-            "hmac"
+            "hmac",
+            "sigv4",
+            "digest",
+            "mtls",
+            "oauth2"
           ]
         }
       },
@@ -87,6 +91,18 @@
         },
         {
           "$ref": "#/$defs/authHmac"
+        },
+        {
+          "$ref": "#/$defs/authSigV4"
+        },
+        {
+          "$ref": "#/$defs/authDigest"
+        },
+        {
+          "$ref": "#/$defs/authMtls"
+        },
+        {
+          "$ref": "#/$defs/authOAuth2"
         }
       ]
     },
@@ -122,6 +138,54 @@
       },
       "required": [
         "type"
+      ],
+      "additionalProperties": false
+    },
+    "authDigest": {
+      "description": "Answers the server's HTTP Digest challenge (MD5 or SHA-256, qop auth). Idempotent requests are resent once after a challenge; others answer it when sent again.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "digest"
+        },
+        "username": {
+          "$ref": "#/$defs/line"
+        },
+        "password": {
+          "$ref": "#/$defs/line",
+          "description": "Use a {{secret:name}} reference."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "authMtls": {
+      "description": "A TLS client certificate (mutual TLS), presented to the request's own origin only. PEM files, relative to the workspace folder or absolute; a file outside the workspace is used only once it is allowed on that machine.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "mtls"
+        },
+        "cert_file": {
+          "type": "string",
+          "pattern": "^[^\\r\\n\\x00]*\\S[^\\r\\n\\x00]*$",
+          "description": "The certificate (chain), and the key too when key_file is absent."
+        },
+        "key_file": {
+          "type": "string",
+          "pattern": "^[^\\r\\n\\x00]*$",
+          "description": "The private key, unencrypted or encrypted (PKCS#8 PBES2 or legacy PEM)."
+        },
+        "passphrase": {
+          "$ref": "#/$defs/line",
+          "description": "For an encrypted key. Use a {{secret:name}} reference."
+        }
+      },
+      "required": [
+        "type",
+        "cert_file"
       ],
       "additionalProperties": false
     },
@@ -245,6 +309,118 @@
       "then": {
         "required": [
           "timestamp_header"
+        ]
+      },
+      "additionalProperties": false
+    },
+    "authSigV4": {
+      "description": "Signs each request with AWS Signature Version 4 at send time. Aidas sets the Authorization, X-Amz-Date and, when they apply, X-Amz-Security-Token and X-Amz-Content-Sha256 (s3) headers.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "sigv4"
+        },
+        "access_key": {
+          "$ref": "#/$defs/line",
+          "description": "The access key ID."
+        },
+        "secret_key": {
+          "$ref": "#/$defs/line",
+          "description": "The secret access key. Use a {{secret:name}} reference."
+        },
+        "session_token": {
+          "$ref": "#/$defs/line",
+          "description": "For temporary credentials. Use a {{secret:name}} reference."
+        },
+        "region": {
+          "$ref": "#/$defs/line",
+          "pattern": "\\S",
+          "description": "e.g. eu-west-1."
+        },
+        "service": {
+          "$ref": "#/$defs/line",
+          "pattern": "\\S",
+          "description": "The signing name, e.g. s3, execute-api or sqs."
+        }
+      },
+      "required": [
+        "type",
+        "region",
+        "service"
+      ],
+      "additionalProperties": false
+    },
+    "authOAuth2": {
+      "description": "An OAuth 2.0 access token, got from the authorization server and sent as \"Authorization: Bearer\". Tokens are cached in the OS keychain per workspace and environment, never in files. The authorization code grants sign in through the system browser and a loopback redirect.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "oauth2"
+        },
+        "grant": {
+          "enum": [
+            "client_credentials",
+            "authorization_code",
+            "authorization_code_pkce"
+          ]
+        },
+        "token_url": {
+          "$ref": "#/$defs/line",
+          "pattern": "\\S",
+          "description": "The token endpoint: https, or http on localhost."
+        },
+        "auth_url": {
+          "$ref": "#/$defs/line",
+          "pattern": "\\S",
+          "description": "The authorization endpoint, for the authorization code grants."
+        },
+        "redirect_uri": {
+          "$ref": "#/$defs/line",
+          "description": "http://127.0.0.1:<port>/<path>, as registered with the server. Absent: a free port and /callback."
+        },
+        "client_id": {
+          "$ref": "#/$defs/line",
+          "pattern": "\\S"
+        },
+        "client_secret": {
+          "$ref": "#/$defs/line",
+          "description": "Use a {{secret:name}} reference. Optional for a PKCE public client."
+        },
+        "scope": {
+          "$ref": "#/$defs/line",
+          "description": "Space-separated scopes."
+        },
+        "audience": {
+          "$ref": "#/$defs/line",
+          "description": "Sent when set; some servers require it."
+        },
+        "client_auth": {
+          "enum": [
+            "basic",
+            "body"
+          ],
+          "description": "How the client authenticates to the token endpoint: an HTTP Basic header (the default) or client_id and client_secret in the form."
+        }
+      },
+      "required": [
+        "type",
+        "grant",
+        "token_url",
+        "client_id"
+      ],
+      "if": {
+        "properties": {
+          "grant": {
+            "enum": [
+              "authorization_code",
+              "authorization_code_pkce"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "auth_url"
         ]
       },
       "additionalProperties": false

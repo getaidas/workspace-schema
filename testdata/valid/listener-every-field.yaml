@@ -1,0 +1,26 @@
+version: 1
+id: lst_nexus
+name: payments-local
+port: 4040 # fixed, so the URL given to a sender stays stable
+path: /hooks/nexus
+methods: [POST]
+response:
+  status: 200
+  headers:
+    - {key: Content-Type, value: application/json}
+  body: '{"received": true}'
+verify:
+  algorithm: sha256
+  secret: '{{secret:signing_secret}}'
+  header: Nexus-Signature
+  prefix: ''
+  encoding: hex
+  timestamp_header: Nexus-Timestamp
+  timestamp_format: unix
+  template: '{timestamp}.{body}'
+  tolerance: 5m
+fields:
+  event_type: {from: '$.type'}
+  delivery_id: {header: Nexus-Delivery}
+  correlation: {from: '$.data.payment_id'}
+retention: 7d_500

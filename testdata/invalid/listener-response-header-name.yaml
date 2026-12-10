@@ -1,0 +1,8 @@
+version: 1
+id: lst_x
+name: X
+port: 4040
+path: /h
+response:
+  headers:
+    - {key: "Bad Name", value: x}

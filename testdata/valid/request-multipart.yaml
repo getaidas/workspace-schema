@@ -1,0 +1,17 @@
+version: 1
+id: req_upload_receipt
+name: Upload receipt
+request:
+  method: POST
+  url: https://127.0.0.1:9311/receipts
+  body:
+    type: multipart
+    form:
+      - name: meta
+        value: '{"payment":"{{payment_id}}"}'
+        content_type: application/json
+      - name: receipt
+        file: fixtures/receipt.pdf
+      - name: debug
+        value: "1"
+        enabled: false

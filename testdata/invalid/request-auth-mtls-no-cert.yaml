@@ -1,0 +1,9 @@
+version: 1
+id: req_mtls
+name: Client certificate
+request:
+  method: GET
+  url: https://127.0.0.1:9311/accounts
+  auth:
+    type: mtls
+    key_file: certs/client.key

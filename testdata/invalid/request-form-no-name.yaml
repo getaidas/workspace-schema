@@ -1,0 +1,10 @@
+version: 1
+id: req_token
+name: Token
+request:
+  method: POST
+  url: https://127.0.0.1:9311/oauth/token
+  body:
+    type: urlencoded
+    form:
+      - value: client_credentials

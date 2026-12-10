@@ -1,0 +1,9 @@
+version: 1
+id: req_upload_receipt
+name: Upload receipt
+request:
+  method: POST
+  url: https://127.0.0.1:9311/receipts
+  body:
+    type: multipart
+    content: raw

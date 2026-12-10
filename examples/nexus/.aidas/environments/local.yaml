@@ -6,3 +6,5 @@ variables:
   token_url: http://127.0.0.1:8080
   beneficiary_id: ben_local
   payment_id: pay_local # shadowed by the Payments collection
+secrets:
+  signing_secret: {} # declared only; the value lives in the OS keychain

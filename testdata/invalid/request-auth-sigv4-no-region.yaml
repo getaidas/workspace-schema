@@ -1,0 +1,11 @@
+version: 1
+id: req_aws
+name: List objects
+request:
+  method: GET
+  url: https://example.invalid/
+  auth:
+    type: sigv4
+    access_key: '{{aws_access_key_id}}'
+    secret_key: '{{secret:aws_secret_access_key}}'
+    service: s3

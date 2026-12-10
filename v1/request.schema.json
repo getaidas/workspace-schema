@@ -71,10 +71,37 @@
         "body": {
           "type": "object",
           "properties": {
-            "type": { "enum": ["none", "json", "text", "xml", "html"] },
-            "content": { "$ref": "common.schema.json#/$defs/text" }
+            "type": { "enum": ["none", "json", "text", "xml", "html", "urlencoded", "multipart", "file"] },
+            "content": { "$ref": "common.schema.json#/$defs/text" },
+            "form": {
+              "description": "The fields of a urlencoded or multipart body, in order; names may repeat. urlencoded values are encoded when the request is sent.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "pattern": "^[^\\r\\n\\x00]+$" },
+                  "value": { "type": "string" },
+                  "file": { "type": "string", "description": "Multipart only: a file part, in place of value. Relative to the workspace folder, or absolute for a file outside it (sent only after the user allows it on their machine).", "pattern": "^[^\\r\\n\\x00]*\\S[^\\r\\n\\x00]*$" },
+                  "content_type": { "type": "string", "description": "Multipart only: the part's Content-Type.", "pattern": "^[^\\r\\n\\x00]*$" },
+                  "enabled": { "type": "boolean", "description": "Default: true." }
+                },
+                "required": ["name"],
+                "not": { "required": ["value", "file"] },
+                "additionalProperties": false
+              }
+            },
+            "file": {
+              "description": "The file sent byte for byte as a file body: relative to the workspace folder, or absolute for a file outside it (sent only after the user allows it on their machine).",
+              "type": "string",
+              "pattern": "^[^\\r\\n\\x00]*\\S[^\\r\\n\\x00]*$"
+            }
           },
           "required": ["type"],
+          "allOf": [
+            { "if": { "properties": { "type": { "const": "urlencoded" } } }, "then": { "not": { "required": ["content"] }, "properties": { "form": { "items": { "properties": { "file": false, "content_type": false } } } } } },
+            { "if": { "properties": { "type": { "const": "multipart" } } }, "then": { "not": { "required": ["content"] } } },
+            { "if": { "properties": { "type": { "const": "file" } } }, "then": { "required": ["file"], "not": { "required": ["content"] } } }
+          ],
           "additionalProperties": false
         }
       },

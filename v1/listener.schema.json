@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.getaidas.dev/workspace/v1/listener.schema.json",
+  "title": "Aidas webhook listener (.aidas/listeners/*.yaml)",
+  "description": "A local HTTP listener that captures webhooks sent to 127.0.0.1 and answers each with a fixed response.",
+  "type": "object",
+  "properties": {
+    "version": { "$ref": "common.schema.json#/$defs/version" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "The port on 127.0.0.1. Fixed, so the URL given to a sender stays stable." },
+    "path": { "type": "string", "pattern": "^/[^\\s?#]*$", "description": "The URL path, matched exactly. Other paths get 404 and are not captured." },
+    "methods": {
+      "description": "Accepted methods, as in requests: any HTTP token, case-sensitive (usually upper case). Others get 405 and are captured and flagged. Default: [POST].",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/token", "examples": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "response": {
+      "description": "What every accepted request is answered with. Default: 200, no headers, no body.",
+      "type": "object",
+      "properties": {
+        "status": { "type": "integer", "minimum": 100, "maximum": 599, "description": "Default: 200." },
+        "headers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": { "$ref": "common.schema.json#/$defs/token" },
+              "value": { "$ref": "common.schema.json#/$defs/line", "pattern": "^[^\\r\\n\\x00]*$" }
+            },
+            "required": ["key", "value"],
+            "additionalProperties": false
+          }
+        },
+        "body": { "type": "string" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+    "verify": {
+      "description": "Checks each request's HMAC signature. Omit it to accept requests without checking.",
+      "type": "object",
+      "properties": {
+        "secret": {
+          "$ref": "common.schema.json#/$defs/line",
+          "pattern": "\\{\\{",
+          "description": "The signing key as a {{secret:name}} reference (or a variable that resolves to one), never the secret itself."
+        },
+        "header": { "$ref": "common.schema.json#/$defs/token", "description": "The header that carries the signature." },
+        "prefix": { "$ref": "common.schema.json#/$defs/line", "description": "Written before the signature, e.g. \"sha256=\"." },
+        "algorithm": { "enum": ["sha256", "sha512", "sha1"], "description": "Default: sha256." },
+        "encoding": { "enum": ["hex", "base64"], "description": "Default: hex." },
+        "timestamp_header": { "$ref": "common.schema.json#/$defs/line", "description": "The header that carries the time used for {timestamp}." },
+        "timestamp_format": { "enum": ["unix", "unix_ms", "iso8601"], "description": "Default: unix." },
+        "template": {
+          "type": "string",
+          "description": "What was signed. Placeholders: {timestamp} {method} {path} {query} {body} {body_sha256}."
+        },
+        "tolerance": {
+          "type": "string",
+          "pattern": "^(0|(([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(ns|us|µs|ms|s|m|h))+)$",
+          "description": "The oldest timestamp accepted, such as 5m; 0 skips the check. Default: 5m."
+        }
+      },
+      "required": ["secret", "header", "template"],
+      "if": { "properties": { "template": { "pattern": "\\{timestamp\\}" } }, "required": ["template"] },
+      "then": { "required": ["timestamp_header"] },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+    "fields": {
+      "description": "What the event list shows and how events relate.",
+      "type": "object",
+      "properties": {
+        "event_type": { "$ref": "#/$defs/source" },
+        "delivery_id": { "$ref": "#/$defs/source" },
+        "correlation": { "$ref": "#/$defs/source" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+    "retention": { "enum": ["7d_500", "30d_5000", "running"], "description": "How long captured events are kept. Default: 7d_500 (7 days, 500 events)." }
+  },
+  "patternProperties": { "^x-": true },
+  "required": ["version", "id", "name", "port", "path"],
+  "additionalProperties": false,
+  "$defs": {
+    "source": {
+      "type": "object",
+      "properties": {
+        "from": { "type": "string", "pattern": "^\\$", "description": "A JSONPath into the request body: $, .key, [index] and ['key'] only." },
+        "header": { "type": "string", "pattern": "^[^\\s:]+$", "description": "A request header name." }
+      },
+      "oneOf": [{ "required": ["from"] }, { "required": ["header"] }],
+      "additionalProperties": false
+    }
+  }
+}

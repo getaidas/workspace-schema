@@ -1,0 +1,5 @@
+version: 1
+id: lst_min
+name: Minimal
+port: 4040
+path: /hooks/min

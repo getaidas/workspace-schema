@@ -1,0 +1,9 @@
+version: 1
+id: lst_x
+name: X
+port: 4040
+path: /h
+verify:
+  secret: "{{secret:s}}"
+  header: X-Sig
+  tolerance: -1m

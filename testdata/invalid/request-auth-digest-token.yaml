@@ -1,0 +1,10 @@
+version: 1
+id: req_digest
+name: Digest
+request:
+  method: GET
+  url: https://127.0.0.1:9311/legacy
+  auth:
+    type: digest
+    username: ops
+    token: '{{secret:ops_password}}'

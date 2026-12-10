@@ -10,6 +10,7 @@ JSON Schemas for the files of an [Aidas](https://getaidas.dev) workspace: the YA
 |---|---|
 | `.aidas/aidas.yaml` | [`v1/workspace.schema.json`](v1/workspace.schema.json) |
 | `.aidas/environments/*.yaml` | [`v1/environment.schema.json`](v1/environment.schema.json) |
+| `.aidas/listeners/*.yaml` | [`v1/listener.schema.json`](v1/listener.schema.json) |
 | `.aidas/collections/**/collection.yaml`, `folder.yaml` | [`v1/collection.schema.json`](v1/collection.schema.json) |
 | `.aidas/collections/**/*.yaml` (any other file) | [`v1/request.schema.json`](v1/request.schema.json) |
 | Any file under `.aidas/collections/` | [`v1/collection-file.schema.json`](v1/collection-file.schema.json): a file with a `request:` key is checked as a request, any other as a collection or folder |

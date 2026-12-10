@@ -1,0 +1,10 @@
+version: 1
+id: req_upload
+name: Upload receipt
+request:
+  method: PUT
+  url: https://127.0.0.1:9311/receipts/r_1
+  body:
+    type: file
+    file: fixtures/receipt.pdf
+    content: inline

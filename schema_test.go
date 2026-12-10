@@ -74,6 +74,8 @@ func schemaFor(rel string) string {
 		return "workspace.schema.json"
 	case strings.HasPrefix(rel, ".aidas/environments/"):
 		return "environment.schema.json"
+	case strings.HasPrefix(rel, ".aidas/listeners/"):
+		return "listener.schema.json"
 	case strings.HasPrefix(rel, ".aidas/collections/"):
 		return "collection-file.schema.json"
 	}
