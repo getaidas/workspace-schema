@@ -1,0 +1,1 @@
+{"error": "invalid_currency", "message": "Currency {{request.body.$.currency}} is not supported; use EUR."}

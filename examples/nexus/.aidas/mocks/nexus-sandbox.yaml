@@ -1,0 +1,77 @@
+version: 1
+id: mck_nexus
+name: Nexus sandbox
+port: 8080 # Nexus Local's base_url
+cors: false
+retention: 7d_500
+routes:
+  - id: rte_create_payment
+    method: POST
+    path: /v1/payments
+    rules: # all must pass
+      - {from: header, name: Authorization, operator: exists}
+      - {from: body, path: $.currency, operator: equals, value: EUR}
+    default: created # served when no scenario overrides it
+    variants:
+      - id: created
+        name: Created
+        status: 201
+        delay: 40ms
+        headers:
+          - {key: Content-Type, value: application/json}
+          - {key: X-Request-Id, value: 'req_{{$uuid}}'}
+        body: |
+          {"id": "pay_{{$uuid}}", "amount": {{request.body.$.amount}}, "currency": "{{request.body.$.currency}}", "status": "submitted"}
+      - id: invalid_currency
+        name: Validation error
+        status: 422
+        headers:
+          - {key: Content-Type, value: application/json}
+        body_file: fixtures/nexus/invalid-currency.json
+      - id: server_error
+        name: Internal server error
+        status: 500
+        delay: 1200ms
+        body: '{"error": "ledger_unavailable"}'
+  - id: rte_get_payment
+    method: GET
+    path: /v1/payments/:id
+    default: found
+    variants:
+      - id: found
+        name: Found
+        status: 200
+        headers:
+          - {key: Content-Type, value: application/json}
+        body: '{"id": "{{request.params.id}}", "status": "submitted"}'
+  - id: rte_token
+    method: POST
+    path: /oauth2/token
+    rules:
+      - {from: form, name: grant_type, operator: equals, value: client_credentials}
+    default: issued
+    variants:
+      - id: issued
+        name: Token issued
+        status: 200
+        headers:
+          - {key: Content-Type, value: application/json}
+        body: '{"access_token": "tok_{{$uuid}}", "token_type": "Bearer", "expires_in": 3600}'
+  - id: rte_health
+    method: GET
+    path: /health
+    default: ok
+    variants:
+      - id: ok
+        name: OK
+        status: 200
+        body: '{"status": "ok"}'
+scenarios:
+  - id: happy_path
+    name: Happy path
+    description: Payments are created.
+    variants: {rte_create_payment: created}
+  - id: degraded
+    name: Degraded backend
+    description: Payments fail with 500 after a second.
+    variants: {rte_create_payment: server_error}

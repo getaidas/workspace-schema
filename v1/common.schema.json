@@ -9,7 +9,7 @@
       "const": 1
     },
     "id": {
-      "description": "Stable unique identifier, unique across the workspace. It never changes when the file is renamed or moved. 2–64 characters: lowercase letters, digits, _ or -, starting with a letter. By convention prefixed ws_, col_, fld_, req_, env_ or lst_.",
+      "description": "Stable unique identifier, unique across the workspace. It never changes when the file is renamed or moved. 2–64 characters: lowercase letters, digits, _ or -, starting with a letter. By convention prefixed ws_, col_, fld_, req_, env_, lst_ or mck_.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9_-]{1,63}$"
     },

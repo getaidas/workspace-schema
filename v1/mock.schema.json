@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.getaidas.dev/workspace/v1/mock.schema.json",
+  "title": "Aidas mock server (.aidas/mocks/*.yaml)",
+  "description": "A local mock server on 127.0.0.1: routes answer requests with response variants, and scenarios switch variants together.",
+  "type": "object",
+  "properties": {
+    "version": { "$ref": "common.schema.json#/$defs/version" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "The port on 127.0.0.1." },
+    "cors": { "type": "boolean", "description": "true: answer with Access-Control-Allow-Origin: * and answer OPTIONS preflights. Default: false." },
+    "retention": { "enum": ["7d_500", "30d_5000", "running"], "description": "How long the request log is kept. Default: 7d_500 (7 days, 500 requests)." },
+    "routes": {
+      "description": "Routes in order of precedence: the first whose method, path and every rule match answers.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/route" }
+    },
+    "scenarios": {
+      "description": "Named sets of route → variant choices. Routes a scenario doesn't list serve their default.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/scenario" }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "required": ["version", "id", "name", "port"],
+  "additionalProperties": false,
+  "$defs": {
+    "route": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id", "description": "Unique within the mock." },
+        "method": { "$ref": "common.schema.json#/$defs/token", "description": "An HTTP method, matched exactly as written, or * for any method.", "examples": ["GET", "POST", "*"] },
+        "path": {
+          "type": "string",
+          "pattern": "^(/(:[A-Za-z_][A-Za-z0-9_]*|[^\\s?#/:][^\\s?#/]*)?)+$",
+          "description": "The URL path, without the query. A :name segment matches one non-empty segment, available as request.params.name."
+        },
+        "rules": {
+          "description": "Conditions that must all pass, with the operators of request assertions.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/rule" }
+        },
+        "default": { "$ref": "common.schema.json#/$defs/id", "description": "The variant served when no scenario overrides it. Default: the first variant." },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/variant" }
+        }
+      },
+      "required": ["id", "method", "path", "variants"],
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "from": { "enum": ["query", "header", "body", "form"], "description": "body: a JSONPath into a JSON body; form: a field of an application/x-www-form-urlencoded body." },
+        "name": { "type": "string", "pattern": "\\S", "description": "The query parameter, header or form field (query, header and form)." },
+        "path": { "type": "string", "pattern": "^\\$", "description": "A JSONPath into the body (body): $, .key, [index] and ['key'] only." },
+        "operator": { "enum": ["equals", "not_equals", "contains", "exists", "not_exists", "less_than", "greater_than"] },
+        "value": { "type": ["string", "number", "boolean", "null"], "description": "What to compare with; not used by exists and not_exists." }
+      },
+      "required": ["from", "operator"],
+      "allOf": [
+        {
+          "if": { "properties": { "from": { "const": "body" } } },
+          "then": { "required": ["path"] },
+          "else": { "required": ["name"] }
+        },
+        {
+          "if": { "properties": { "from": { "const": "header" } } },
+          "then": { "properties": { "name": { "$ref": "common.schema.json#/$defs/token" } } }
+        },
+        {
+          "if": { "properties": { "operator": { "enum": ["exists", "not_exists"] } } },
+          "else": { "required": ["value"] }
+        },
+        {
+          "if": { "properties": { "operator": { "enum": ["less_than", "greater_than"] } } },
+          "then": { "properties": { "value": { "type": "number" } } }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "variant": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id", "description": "Unique within the route." },
+        "name": { "type": "string" },
+        "status": { "type": "integer", "minimum": 100, "maximum": 599, "description": "Default: 200." },
+        "delay": {
+          "anyOf": [
+            { "type": "string", "pattern": "^(0|(([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(ns|us|µs|ms|s|m|h))+)$" },
+            { "const": 0 }
+          ],
+          "description": "How long to wait before answering, such as 40ms or 1.2s; at most 60s. 0 (or omitted): no delay."
+        },
+        "headers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": { "$ref": "common.schema.json#/$defs/token" },
+              "value": { "$ref": "common.schema.json#/$defs/line", "pattern": "^[^\\r\\n\\x00]*$", "description": "A template, like body." }
+            },
+            "required": ["key", "value"],
+            "additionalProperties": false
+          }
+        },
+        "body": {
+          "type": "string",
+          "description": "A template. {{…}} may use request.method, request.path, request.params.<name>, request.query.<name>, request.header.<name>, request.form.<name>, request.body, request.body.<JSONPath>, $uuid, $timestamp, $isoDate and $randomInt; never variables or secrets."
+        },
+        "body_file": {
+          "type": "string",
+          "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$",
+          "not": { "pattern": "(^|/)\\.\\.?(/|$)" },
+          "description": "A file inside the workspace, relative to its root, with / separators, rendered like body. At most 10 MiB."
+        }
+      },
+      "required": ["id"],
+      "not": { "required": ["body", "body_file"] },
+      "additionalProperties": false
+    },
+    "scenario": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id", "description": "Unique within the mock." },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "variants": {
+          "description": "Route id → variant id.",
+          "type": "object",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/id" }
+        }
+      },
+      "required": ["id"],
+      "additionalProperties": false
+    }
+  }
+}

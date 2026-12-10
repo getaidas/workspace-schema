@@ -1,0 +1,40 @@
+version: 1
+id: mck_every
+name: Every field
+port: 8081
+cors: true
+retention: running
+x-owner: payments-team
+routes:
+  - id: rte_create
+    method: POST
+    path: /v1/payments/:id/refunds
+    rules:
+      - {from: header, name: Authorization, operator: exists}
+      - {from: body, path: '$.amount', operator: greater_than, value: 0}
+      - {from: query, name: status, operator: equals, value: submitted}
+      - {from: form, name: grant_type, operator: not_equals, value: null}
+    default: created
+    variants:
+      - id: created
+        name: Created
+        status: 201
+        delay: 40ms
+        headers:
+          - {key: Content-Type, value: application/json}
+          - {key: X-Request-Id, value: 'req_{{$uuid}}'}
+        body: '{"id": "{{request.params.id}}", "amount": {{request.body.$.amount}}}'
+      - id: invalid
+        status: 422
+        body_file: fixtures/nexus/invalid-currency.json
+  - id: rte_any
+    method: '*'
+    path: /
+    variants:
+      - id: ok
+scenarios:
+  - id: degraded
+    name: Degraded backend
+    description: Refunds fail.
+    variants: {rte_create: invalid}
+  - id: bare

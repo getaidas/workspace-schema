@@ -1,0 +1,10 @@
+version: 1
+id: mck_x
+name: X
+port: 8080
+routes:
+  - id: rte_a
+    method: GET
+    path: /a
+    variants:
+      - {id: ok, delay: 0}

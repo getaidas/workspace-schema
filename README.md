@@ -1,6 +1,6 @@
 # Aidas workspace schema
 
-JSON Schemas for the files of an [Aidas](https://getaidas.dev) workspace: the YAML files under `.aidas/` that hold requests, collections and environments. Use them to validate workspace files in CI, or to get completion and checks in your editor.
+JSON Schemas for the files of an [Aidas](https://getaidas.dev) workspace: the YAML files under `.aidas/` that hold requests, collections, environments, listeners and mocks. Use them to validate workspace files in CI, or to get completion and checks in your editor.
 
 **Status: version 1, draft.** The schemas describe what Aidas reads today. The format is not frozen yet and may change before Aidas's first release.
 
@@ -11,6 +11,7 @@ JSON Schemas for the files of an [Aidas](https://getaidas.dev) workspace: the YA
 | `.aidas/aidas.yaml` | [`v1/workspace.schema.json`](v1/workspace.schema.json) |
 | `.aidas/environments/*.yaml` | [`v1/environment.schema.json`](v1/environment.schema.json) |
 | `.aidas/listeners/*.yaml` | [`v1/listener.schema.json`](v1/listener.schema.json) |
+| `.aidas/mocks/*.yaml` | [`v1/mock.schema.json`](v1/mock.schema.json) |
 | `.aidas/collections/**/collection.yaml`, `folder.yaml` | [`v1/collection.schema.json`](v1/collection.schema.json) |
 | `.aidas/collections/**/*.yaml` (any other file) | [`v1/request.schema.json`](v1/request.schema.json) |
 | Any file under `.aidas/collections/` | [`v1/collection-file.schema.json`](v1/collection-file.schema.json): a file with a `request:` key is checked as a request, any other as a collection or folder |
@@ -60,6 +61,7 @@ Aidas checks these when it opens the workspace (`aidas check` reports them); JSO
 - HMAC templates: only `{timestamp}`, `{method}`, `{path}`, `{query}`, `{body}` and `{body_sha256}` are placeholders.
 - A timeout between 1 ms and 1 hour (the schema checks only the duration syntax, e.g. `500ms`, `30s`).
 - Each extracted variable named only once per request.
+- In a mock: route, variant and scenario IDs unique within it, `default:` and scenario choices naming a route and variant that exist, `{{…}}` references limited to `request.*` and the four dynamic values, a delay of at most 60 s, and a `body_file` that stays inside the workspace once symbolic links are followed.
 - Files over 1 MiB.
 
 ## Where the schema is stricter than Aidas

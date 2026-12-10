@@ -1,0 +1,4 @@
+version: 1
+id: mck_min
+name: Minimal
+port: 8080

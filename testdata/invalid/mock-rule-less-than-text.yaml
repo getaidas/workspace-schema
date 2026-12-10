@@ -1,0 +1,10 @@
+version: 1
+id: mck_x
+name: X
+port: 8080
+routes:
+  - id: rte_a
+    method: GET
+    path: /a
+    rules: [{from: query, name: q, operator: less_than, value: ten}]
+    variants: [{id: ok}]
