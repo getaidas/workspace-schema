@@ -1,0 +1,737 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.getaidas.dev/workspace/v1/workflow.schema.json",
+  "title": "Aidas workflow (.aidas/workflows/*.yaml)",
+  "description": "Steps that run in order: requests, waits for webhooks, assertions, variables, delays, and if, loop and parallel blocks. Aidas also checks what JSON Schema can't: step ids unique across nesting, at most 500 steps and 8 levels of nesting, a delay of at most 10m, a wait timeout of at most 1h, a run timeout of at most 24h, rules naming steps that exist, and that every request, mock, listener and scenario named exists in the workspace.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "mocks": {
+      "description": "Mocks started on their own ports for the run.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mock": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A mock's id or name."
+          },
+          "scenario": {
+            "$ref": "common.schema.json#/$defs/id",
+            "description": "A scenario of that mock. Default: each route's default variant."
+          }
+        },
+        "patternProperties": {
+          "^x-": true
+        },
+        "required": [
+          "mock"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "listeners": {
+      "description": "Listeners (id or name) started for the run; a wait may only name these.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "timeout": {
+      "type": "string",
+      "pattern": "^(([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(ns|us|µs|ms|s|m|h))+$",
+      "description": "The whole run, such as 5m; at most 24h. Default: none."
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      },
+      "minItems": 1,
+      "description": "Run top to bottom."
+    }
+  },
+  "patternProperties": {
+    "^x-": true
+  },
+  "required": [
+    "version",
+    "id",
+    "name",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "stepId": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The id of a step in this file."
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "Unique across the whole file, nested steps included, so rules can name any step."
+        },
+        "name": {
+          "type": "string",
+          "description": "Shown in output."
+        },
+        "continue_on_failure": {
+          "type": "boolean",
+          "description": "true: record a failure and go on; the run still fails. Default: false."
+        },
+        "request": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A saved request: its id, or its path under .aidas/collections/ without .yaml (for example payments/get-payment)."
+        },
+        "extract": {
+          "type": "array",
+          "description": "Values taken from the response (request) or event body and headers (wait), added to the request file's own rows. Request and wait steps only.",
+          "items": {
+            "$ref": "request.schema.json#/$defs/extraction"
+          }
+        },
+        "wait": {
+          "$ref": "#/$defs/wait"
+        },
+        "on_timeout": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1,
+          "description": "Steps to run when the wait times out; the wait then counts as handled. Wait steps only."
+        },
+        "assert": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Rules that must all pass.",
+          "items": {
+            "$ref": "#/$defs/resultRule"
+          }
+        },
+        "set": {
+          "$ref": "#/$defs/set"
+        },
+        "delay": {
+          "type": "string",
+          "pattern": "^(([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(ns|us|µs|ms|s|m|h))+$",
+          "description": "How long to pause: more than 0, at most 10m, such as 500ms or 3s."
+        },
+        "if": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Rules that must all pass for then to run, else otherwise.",
+          "items": {
+            "$ref": "#/$defs/resultRule"
+          }
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1,
+          "description": "Steps run when if passes. If steps only."
+        },
+        "else": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1,
+          "description": "Steps run when if fails. If steps only."
+        },
+        "loop": {
+          "$ref": "#/$defs/loop"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1,
+          "description": "The loop body. Loop steps only."
+        },
+        "parallel": {
+          "$ref": "#/$defs/parallel"
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "id"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "request"
+          ]
+        },
+        {
+          "required": [
+            "wait"
+          ]
+        },
+        {
+          "required": [
+            "assert"
+          ]
+        },
+        {
+          "required": [
+            "set"
+          ]
+        },
+        {
+          "required": [
+            "delay"
+          ]
+        },
+        {
+          "required": [
+            "if"
+          ]
+        },
+        {
+          "required": [
+            "loop"
+          ]
+        },
+        {
+          "required": [
+            "parallel"
+          ]
+        }
+      ],
+      "dependentSchemas": {
+        "extract": {
+          "anyOf": [
+            {
+              "required": [
+                "request"
+              ]
+            },
+            {
+              "required": [
+                "wait"
+              ]
+            }
+          ]
+        },
+        "on_timeout": {
+          "required": [
+            "wait"
+          ]
+        },
+        "then": {
+          "required": [
+            "if"
+          ]
+        },
+        "else": {
+          "required": [
+            "if"
+          ]
+        },
+        "steps": {
+          "required": [
+            "loop"
+          ]
+        },
+        "if": {
+          "required": [
+            "then"
+          ]
+        },
+        "loop": {
+          "required": [
+            "steps"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "wait": {
+      "type": "object",
+      "description": "Wait for a webhook the listener received, including one that arrived before the wait began.",
+      "properties": {
+        "listener": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A listener (id or name) from this file's listeners."
+        },
+        "event_type": {
+          "type": "string",
+          "description": "A template compared with the listener's event type."
+        },
+        "correlation": {
+          "type": "string",
+          "description": "A template compared with the listener's correlation value, such as {{payment_id}}."
+        },
+        "rules": {
+          "type": "array",
+          "description": "Conditions on the event.",
+          "items": {
+            "$ref": "#/$defs/eventRule"
+          }
+        },
+        "timeout": {
+          "type": "string",
+          "pattern": "^(([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(ns|us|µs|ms|s|m|h))+$",
+          "description": "Required: more than 0, at most 1h, such as 10s."
+        },
+        "accept_unverified": {
+          "type": "boolean",
+          "description": "true: also match events whose signature check did not pass. Default: false."
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "listener",
+        "timeout"
+      ],
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "$ref": "#/$defs/stepId",
+          "description": "A step whose latest result is read (with from). Exclusive with variable."
+        },
+        "from": {
+          "enum": [
+            "status",
+            "header",
+            "body"
+          ],
+          "description": "status: the response status code; header: a header (name); body: a JSONPath into the JSON body (path). Inside a wait, only header and body, read from the received event."
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/token",
+          "description": "The header name (from: header)."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^\\$",
+          "description": "A JSONPath into the body (from: body): $, .key, [index] and ['key'] only."
+        },
+        "variable": {
+          "$ref": "common.schema.json#/$defs/variableName",
+          "description": "A run variable, instead of a step's result. Exclusive with step."
+        },
+        "operator": {
+          "enum": [
+            "equals",
+            "not_equals",
+            "contains",
+            "exists",
+            "not_exists",
+            "less_than",
+            "greater_than"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "description": "What to compare with; not used by exists and not_exists."
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "operator"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "from": {
+                "const": "body"
+              }
+            },
+            "required": [
+              "from"
+            ]
+          },
+          "then": {
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "from": {
+                "const": "header"
+              }
+            },
+            "required": [
+              "from"
+            ]
+          },
+          "then": {
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operator": {
+                "enum": [
+                  "exists",
+                  "not_exists"
+                ]
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operator": {
+                "enum": [
+                  "less_than",
+                  "greater_than"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "resultRule": {
+      "description": "Reads a step's latest result (step and from) or a run variable (variable).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/rule"
+        },
+        {
+          "oneOf": [
+            {
+              "required": [
+                "step"
+              ]
+            },
+            {
+              "required": [
+                "variable"
+              ]
+            }
+          ]
+        },
+        {
+          "if": {
+            "required": [
+              "variable"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "from"
+                  ]
+                },
+                {
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "required": [
+                    "path"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "step"
+            ]
+          },
+          "then": {
+            "required": [
+              "from"
+            ]
+          }
+        }
+      ]
+    },
+    "eventRule": {
+      "description": "Reads the received event: from is header or body.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/rule"
+        },
+        {
+          "required": [
+            "from"
+          ],
+          "properties": {
+            "from": {
+              "enum": [
+                "header",
+                "body"
+              ]
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "step"
+                ]
+              },
+              {
+                "required": [
+                  "variable"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "variable": {
+          "$ref": "common.schema.json#/$defs/variableName",
+          "description": "A run variable holding JSON."
+        },
+        "step": {
+          "$ref": "#/$defs/stepId",
+          "description": "A step whose latest response body is read."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^\\$",
+          "description": "A JSONPath into the JSON: $, .key, [index] and ['key'] only."
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "variable"
+          ]
+        },
+        {
+          "required": [
+            "step"
+          ]
+        }
+      ],
+      "if": {
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "required": [
+          "path"
+        ]
+      }
+    },
+    "set": {
+      "type": "object",
+      "description": "Set a run variable.",
+      "properties": {
+        "variable": {
+          "$ref": "common.schema.json#/$defs/variableName",
+          "description": "The variable to set."
+        },
+        "value": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "A template, resolved like a request field."
+        },
+        "from": {
+          "description": "Read from JSON instead: a variable or a step's body, and a path.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "required": [
+                "path"
+              ]
+            }
+          ]
+        },
+        "secret": {
+          "type": "boolean",
+          "description": "Mask the value everywhere it is shown. Default: false."
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "variable"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "value"
+          ]
+        },
+        {
+          "required": [
+            "from"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "loop": {
+      "type": "object",
+      "description": "Repeat the step's steps over a list (for_each), or until rules pass (until). Always bounded.",
+      "properties": {
+        "for_each": {
+          "description": "A JSON array to loop over (at most 1,000 items).",
+          "$ref": "#/$defs/source"
+        },
+        "as": {
+          "$ref": "common.schema.json#/$defs/variableName",
+          "description": "The variable bound to each item (for_each only): scalars as text, objects and arrays as compact JSON."
+        },
+        "until": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Rules checked after each round.",
+          "items": {
+            "$ref": "#/$defs/resultRule"
+          }
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "The most rounds. Required with until."
+        },
+        "delay": {
+          "type": "string",
+          "pattern": "^(([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(ns|us|µs|ms|s|m|h))+$",
+          "description": "Pause between rounds: at most 10m. Default: none."
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      },
+      "oneOf": [
+        {
+          "required": [
+            "for_each"
+          ]
+        },
+        {
+          "required": [
+            "until"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "until"
+            ]
+          },
+          "then": {
+            "required": [
+              "max"
+            ],
+            "not": {
+              "required": [
+                "as"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "for_each"
+            ]
+          },
+          "then": {
+            "required": [
+              "as"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "parallel": {
+      "type": "object",
+      "description": "Run branches side by side; all finish before the run goes on. Two branches may not set or extract the same variable (checked by Aidas).",
+      "properties": {
+        "branches": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/step"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "branches"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

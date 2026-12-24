@@ -1,0 +1,16 @@
+version: 1
+id: req_payment_status
+name: Payment status
+request:
+  protocol: http
+  method: POST
+  url: '{{base_url}}/graphql'
+  body:
+    type: graphql
+    content: |
+      query Payments($status: String!, $limit: Int) {
+        payments(status: $status, limit: $limit) { id status }
+      }
+    variables: |
+      { "status": "{{status}}", "limit": {{limit}} }
+    operation_name: Payments

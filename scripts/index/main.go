@@ -24,12 +24,13 @@ type Schema struct {
 }
 
 // order and matches: the schemas in reading order, and the files each is for (as in the README).
-var order = []string{"workspace", "environment", "listener", "mock", "collection-file", "request", "collection", "common"}
+var order = []string{"workspace", "environment", "listener", "mock", "workflow", "collection-file", "request", "collection", "common"}
 var matches = map[string]string{
 	"workspace":       ".aidas/aidas.yaml",
 	"environment":     ".aidas/environments/*.yaml",
 	"listener":        ".aidas/listeners/*.yaml",
 	"mock":            ".aidas/mocks/*.yaml",
+	"workflow":        ".aidas/workflows/*.yaml",
 	"collection-file": ".aidas/collections/**/*.yaml",
 	"request":         "request files under .aidas/collections/",
 	"collection":      "collection.yaml and folder.yaml",

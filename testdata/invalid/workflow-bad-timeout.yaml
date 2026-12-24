@@ -1,0 +1,6 @@
+version: 1
+id: wfl_x
+name: X
+timeout: forever
+steps:
+  - {id: aa, delay: 1s}

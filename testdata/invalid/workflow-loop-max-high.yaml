@@ -1,0 +1,7 @@
+version: 1
+id: wfl_x
+name: X
+steps:
+  - id: aa
+    loop: {until: [{variable: v, operator: exists}], max: 1001}
+    steps: [{id: bb, delay: 1s}]

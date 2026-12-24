@@ -1,0 +1,5 @@
+version: 1
+id: wfl_x
+name: X
+steps:
+  - {id: aa, set: {variable: v, value: x, from: {variable: w, path: $.a}}}

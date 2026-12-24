@@ -1,0 +1,6 @@
+version: 1
+id: wfl_min
+name: Minimal
+steps:
+  - id: ping
+    request: payments/get-payment

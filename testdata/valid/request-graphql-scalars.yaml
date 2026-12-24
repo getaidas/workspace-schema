@@ -1,0 +1,11 @@
+version: 1
+id: req_x
+name: X
+request:
+  method: POST
+  url: http://127.0.0.1
+  body:
+    type: graphql
+    content: '{ me }'
+    variables: 5
+    operation_name: true

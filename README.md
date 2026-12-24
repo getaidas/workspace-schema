@@ -1,6 +1,6 @@
 # Aidas workspace schema
 
-JSON Schemas for the files of an [Aidas](https://getaidas.dev) workspace: the YAML files under `.aidas/` that hold requests, collections, environments, listeners and mocks. Use them to validate workspace files in CI, or to get completion and checks in your editor.
+JSON Schemas for the files of an [Aidas](https://getaidas.dev) workspace: the YAML files under `.aidas/` that hold requests, collections, environments, listeners, mocks and workflows. Use them to validate workspace files in CI, or to get completion and checks in your editor.
 
 **Status: version 1, draft.** The schemas describe what Aidas reads today. The format is not frozen yet and may change before Aidas's first release.
 
@@ -12,6 +12,7 @@ JSON Schemas for the files of an [Aidas](https://getaidas.dev) workspace: the YA
 | `.aidas/environments/*.yaml` | [`v1/environment.schema.json`](v1/environment.schema.json) |
 | `.aidas/listeners/*.yaml` | [`v1/listener.schema.json`](v1/listener.schema.json) |
 | `.aidas/mocks/*.yaml` | [`v1/mock.schema.json`](v1/mock.schema.json) |
+| `.aidas/workflows/*.yaml` | [`v1/workflow.schema.json`](v1/workflow.schema.json) |
 | `.aidas/collections/**/collection.yaml`, `folder.yaml` | [`v1/collection.schema.json`](v1/collection.schema.json) |
 | `.aidas/collections/**/*.yaml` (any other file) | [`v1/request.schema.json`](v1/request.schema.json) |
 | Any file under `.aidas/collections/` | [`v1/collection-file.schema.json`](v1/collection-file.schema.json): a file with a `request:` key is checked as a request, any other as a collection or folder |
@@ -50,7 +51,8 @@ Aidas adds schema comments for both GoLand and the YAML language server when it 
 - **Every file** has `version: 1`, an `id` and a `name`. IDs are 2–64 lowercase letters, digits, `_` or `-`, start with a letter, and are unique across the workspace. They never change when a file is renamed or moved.
 - **Unknown keys are refused, except `x-` keys.** Put your own data under keys that start with `x-` (for example `x-owner: payments-team`); Aidas keeps them when it saves the file. This applies at the top level of each file, under a request's `settings:` and under each declared secret.
 - **No secret values in files.** Use `{{secret:name}}` references in requests, and declare the names under an environment's `secrets:`, or under `secrets:` in `aidas.yaml` for every environment (an environment's declaration of the same name wins). The values live in each person's OS keychain, or in environment variables in CI. The schema refuses a value written next to a secret's name, but it can't tell whether a literal `token:` or `password:` is a real credential.
-- **Text values** may be written as YAML numbers or booleans (`value: 3`). Aidas reads them as text.
+- **A `graphql` body** holds the query in `content` and, optionally, `variables` and `operation_name`. `variables` is JSON text, not YAML, so a `{{reference}}` in it may be unquoted; neither the schema nor opening the file checks that it is JSON, but Aidas refuses to send variables that aren't one JSON object. The body takes no `form` or `file`.
+- **Text values** may be written as YAML numbers or booleans (`value: 3`). Aidas reads them as text. A `graphql` body's `variables` and `operation_name` may also have no value, which means empty.
 
 ## What the schema doesn't check
 
@@ -62,6 +64,7 @@ Aidas checks these when it opens the workspace (`aidas check` reports them); JSO
 - A timeout between 1 ms and 1 hour (the schema checks only the duration syntax, e.g. `500ms`, `30s`).
 - Each extracted variable named only once per request.
 - In a mock: route, variant and scenario IDs unique within it, `default:` and scenario choices naming a route and variant that exist, `{{…}}` references limited to `request.*` and the four dynamic values, a delay of at most 60 s, and a `body_file` that stays inside the workspace once symbolic links are followed.
+- In a workflow: step IDs unique across nesting (also inside `then`, `else`, loops, branches and `on_timeout`), at most 500 steps and 8 levels of nesting, a delay of at most 10 minutes, a `wait` timeout of at most 1 hour, a run `timeout` of at most 24 hours, rules and `from` sources naming steps that exist, and that every request (an ID, or its path under `.aidas/collections/` without `.yaml`), mock, scenario and listener it names exists, a `wait` names only listeners the workflow lists, and parallel branches never set or extract the same variable (the extract rows of the request files they run count).
 - Files over 1 MiB.
 
 ## Where the schema is stricter than Aidas
@@ -70,9 +73,10 @@ Aidas loads some files the schema refuses, so that a file written by a newer or 
 
 | The schema refuses | Aidas today |
 |---|---|
-| Unknown keys without an `x-` prefix | Keeps them and ignores them |
+| Unknown keys without an `x-` prefix | Keeps them and ignores them (a workflow file is refused instead) |
 | An auth type it doesn't support, such as `oauth2` | Loads the file and warns; the requests get no auth from it |
 | Fields of another auth type (a `username` on `bearer`) | Ignores them |
+| `variables` or `operation_name` in a body that isn't `graphql` | Ignores them |
 | An ID repeated in `order:` | Warns |
 | A value next to a declared secret's name | Ignores the value and warns |
 

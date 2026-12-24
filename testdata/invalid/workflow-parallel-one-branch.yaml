@@ -1,0 +1,8 @@
+version: 1
+id: wfl_x
+name: X
+steps:
+  - id: aa
+    parallel:
+      branches:
+        - [{id: bb, delay: 1s}]

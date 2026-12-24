@@ -1,0 +1,27 @@
+# Sends the signed payment.processed webhook to the local listener, as Nexus would.
+version: 1
+id: req_send_payment_processed
+name: Send payment.processed webhook
+request:
+  protocol: http
+  method: POST
+  url: '{{listener_url}}'
+  headers:
+    - name: Content-Type
+      value: application/json
+      enabled: true
+    - name: Nexus-Delivery
+      value: '{{$uuid}}'
+      enabled: true
+  auth:
+    type: hmac
+    secret: '{{secret:signing_secret}}'
+    header: Nexus-Signature
+    encoding: hex
+    timestamp_header: Nexus-Timestamp
+    timestamp_format: unix
+    template: '{timestamp}.{body}'
+  body:
+    type: json
+    content: |
+      {"type":"payment.processed","data":{"payment_id":"{{payment_id}}","status":"processed"}}

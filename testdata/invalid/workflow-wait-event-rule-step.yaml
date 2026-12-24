@@ -1,0 +1,5 @@
+version: 1
+id: wfl_x
+name: X
+steps:
+  - {id: aa, wait: {listener: l, timeout: 1s, rules: [{step: aa, from: body, path: $.a, operator: exists}]}}

@@ -1,0 +1,54 @@
+version: 1
+id: wfl_payment_lifecycle
+name: Payment lifecycle
+mocks:
+  - mock: mck_nexus
+    scenario: lifecycle
+listeners: [payments-local]
+timeout: 5m
+steps:
+  - id: token
+    request: authentication/get-token
+    extract:
+      - {variable: access_token, from: '$.access_token', secret: true}
+  - id: create
+    request: lifecycle/create-payment
+  - id: notify
+    request: lifecycle/send-payment-processed
+  - id: wait
+    wait:
+      listener: payments-local
+      event_type: payment.processed
+      correlation: '{{payment_id}}'
+      timeout: 10s
+    extract:
+      - {variable: event_status, from: '$.data.status'}
+    on_timeout:
+      - id: poll
+        loop: {until: [{step: check, from: body, path: '$.status', operator: equals, value: processed}], max: 10, delay: 3s}
+        steps:
+          - {id: check, request: payments/get-payment}
+  - id: verify
+    assert:
+      - {step: create, from: status, operator: equals, value: 201}
+      - {variable: event_status, operator: equals, value: processed}
+  - id: pick
+    if:
+      - {variable: event_status, operator: equals, value: processed}
+    then:
+      - {id: stamp, set: {variable: seen_at, value: '{{$timestamp}}'}}
+    else:
+      - {id: pause, delay: 1.5s, continue_on_failure: true}
+  - id: each
+    loop:
+      for_each: {step: create, path: '$.items'}
+      as: item
+      max: 20
+    steps:
+      - {id: take, set: {variable: first, from: {variable: item, path: '$.id'}, secret: true}}
+  - id: both
+    x-note: branches are independent
+    parallel:
+      branches:
+        - [{id: left, request: payments/get-payment, extract: [{variable: left_id, from: '$.id'}]}]
+        - [{id: right, wait: {listener: payments-local, timeout: 2s, accept_unverified: true, rules: [{from: header, name: Nexus-Delivery, operator: exists}]}}]
