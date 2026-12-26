@@ -139,6 +139,9 @@ var page = template.Must(template.New("index").Parse(`<!doctype html>
   "yaml.schemas": {
     "{{index .URL "workspace.schema.json"}}": ".aidas/aidas.yaml",
     "{{index .URL "environment.schema.json"}}": ".aidas/environments/*.yaml",
+    "{{index .URL "listener.schema.json"}}": ".aidas/listeners/*.yaml",
+    "{{index .URL "mock.schema.json"}}": ".aidas/mocks/*.yaml",
+    "{{index .URL "workflow.schema.json"}}": ".aidas/workflows/*.yaml",
     "{{index .URL "collection-file.schema.json"}}": ".aidas/collections/**/*.yaml"
   }
 }</code></pre>

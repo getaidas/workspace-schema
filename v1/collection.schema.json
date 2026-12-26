@@ -15,7 +15,13 @@
       "uniqueItems": true
     },
     "variables": { "$ref": "common.schema.json#/$defs/variables", "description": "Variables for the requests below. The nearest folder wins, then its parents, then the collection; all of them win over the environment and the workspace." },
-    "auth": { "$ref": "common.schema.json#/$defs/auth" }
+    "auth": { "$ref": "common.schema.json#/$defs/auth" },
+    "spec": {
+      "description": "The OpenAPI 3.0 or 3.1 file the collection's requests are compared with, relative to the workspace folder with / separators, outside .aidas/ (for example specs/openapi.yaml). Only in collection.yaml; ignored in folder.yaml.",
+      "type": "string",
+      "pattern": "^[^/\\\\\\x00\\r\\n]+(/[^/\\\\\\x00\\r\\n]+)*\\.(yaml|yml|json)$",
+      "not": { "pattern": "(^|/)\\.\\.?(/|$)|^\\.[aA][iI][dD][aA][sS]/" }
+    }
   },
   "patternProperties": { "^x-": true },
   "required": ["version", "id", "name"],

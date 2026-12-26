@@ -1,0 +1,4 @@
+version: 1
+id: col_x
+name: X
+spec: specs/.yaml

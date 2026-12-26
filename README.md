@@ -32,6 +32,9 @@ With the YAML extension (Red Hat) in VS Code, add this to `.vscode/settings.json
   "yaml.schemas": {
     "https://schemas.getaidas.dev/workspace/v1/workspace.schema.json": ".aidas/aidas.yaml",
     "https://schemas.getaidas.dev/workspace/v1/environment.schema.json": ".aidas/environments/*.yaml",
+    "https://schemas.getaidas.dev/workspace/v1/listener.schema.json": ".aidas/listeners/*.yaml",
+    "https://schemas.getaidas.dev/workspace/v1/mock.schema.json": ".aidas/mocks/*.yaml",
+    "https://schemas.getaidas.dev/workspace/v1/workflow.schema.json": ".aidas/workflows/*.yaml",
     "https://schemas.getaidas.dev/workspace/v1/collection-file.schema.json": ".aidas/collections/**/*.yaml"
   }
 }
@@ -60,6 +63,7 @@ Aidas checks these when it opens the workspace (`aidas check` reports them); JSO
 
 - IDs unique across files, and `order:` entries that exist in that folder.
 - The JSONPath of assertions and extractions beyond its leading `$`: Aidas supports `$`, `.key`, `[index]` and `['key']`.
+- That the file a collection's `spec:` names exists and is an OpenAPI 3 document. In a `folder.yaml`, `spec:` is ignored.
 - HMAC templates: only `{timestamp}`, `{method}`, `{path}`, `{query}`, `{body}` and `{body_sha256}` are placeholders.
 - A timeout between 1 ms and 1 hour (the schema checks only the duration syntax, e.g. `500ms`, `30s`).
 - Each extracted variable named only once per request.
@@ -78,6 +82,7 @@ Aidas loads some files the schema refuses, so that a file written by a newer or 
 | Fields of another auth type (a `username` on `bearer`) | Ignores them |
 | `variables` or `operation_name` in a body that isn't `graphql` | Ignores them |
 | An ID repeated in `order:` | Warns |
+| A `spec:` that isn't a `.yaml`, `.yml` or `.json` path inside the workspace folder and outside `.aidas/` | Warns; the collection has no linked specification |
 | A value next to a declared secret's name | Ignores the value and warns |
 
 ## Tests

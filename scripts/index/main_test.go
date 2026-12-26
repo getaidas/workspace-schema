@@ -23,7 +23,7 @@ func TestIndexListsEverySchema(t *testing.T) {
 		}
 		last = i
 	}
-	for _, want := range []string{`"https://schemas.getaidas.dev/workspace/v1/environment.schema.json": ".aidas/environments/*.yaml"`, "$schema=https://schemas.getaidas.dev/workspace/v1/request.schema.json", "shared definitions"} {
+	for _, want := range []string{`"https://schemas.getaidas.dev/workspace/v1/environment.schema.json": ".aidas/environments/*.yaml"`, `"https://schemas.getaidas.dev/workspace/v1/workflow.schema.json": ".aidas/workflows/*.yaml"`, "$schema=https://schemas.getaidas.dev/workspace/v1/request.schema.json", "shared definitions"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("page lacks %s", want)
 		}
